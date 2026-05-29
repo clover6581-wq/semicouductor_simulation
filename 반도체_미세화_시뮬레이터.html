@@ -1,0 +1,2094 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>반도체 미세화 한계 & 양자 터널링 가상 연구실 (Virtual Lab)</title>
+    
+    <!-- Premium Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Noto+Sans+KR:wght@300;400;700;900&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-color: #06080F;
+            --panel-bg: rgba(13, 19, 33, 0.75);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --text-primary: #F8FAFC;
+            --text-secondary: #94A3B8;
+            --accent-cyan: #00E5FF;
+            --accent-orange: #FF6B00;
+            --accent-purple: #8B5CF6;
+            --accent-red: #EF4444;
+            --accent-green: #10B981;
+            --accent-gold: #F59E0B;
+            --font-family: 'Outfit', 'Noto Sans KR', sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            font-family: var(--font-family);
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Ambient Glow Backgrounds */
+        .ambient-glow {
+            position: absolute;
+            width: 600px;
+            height: 600px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(0, 229, 255, 0.06) 0%, rgba(0,0,0,0) 70%);
+            top: -150px;
+            left: -150px;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .ambient-glow-2 {
+            position: absolute;
+            width: 700px;
+            height: 700px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(139, 92, 246, 0.05) 0%, rgba(0,0,0,0) 70%);
+            bottom: -200px;
+            right: -100px;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        header {
+            padding: 20px 40px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(6, 8, 15, 0.85);
+            backdrop-filter: blur(12px);
+            z-index: 10;
+        }
+
+        header h1 {
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #FFF 30%, var(--accent-cyan) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        header h1 span {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 10px;
+            border: 1px solid var(--accent-cyan);
+            border-radius: 20px;
+            color: var(--accent-cyan);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 0 8px rgba(0, 229, 255, 0.2);
+        }
+
+        .header-meta {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .badge-ver {
+            font-size: 13px;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        /* Container & Layout */
+        .container {
+            display: grid;
+            grid-template-columns: 380px 1fr;
+            flex: 1;
+            padding: 24px;
+            gap: 24px;
+            max-width: 1920px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* Left Side: Controls & Mission Board */
+        .left-sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        /* Mission Card */
+        .mission-card {
+            background: linear-gradient(145deg, rgba(30, 41, 59, 0.7), rgba(15, 23, 42, 0.8));
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(0, 229, 255, 0.15);
+            border-radius: 24px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.4);
+            transition: all 0.3s;
+        }
+
+        .mission-card.active-mission {
+            border-color: var(--accent-gold);
+            box-shadow: 0 0 15px rgba(245, 158, 11, 0.15);
+        }
+
+        .mission-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .mission-title {
+            font-size: 15px;
+            font-weight: 800;
+            color: var(--accent-gold);
+            letter-spacing: -0.2px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .mission-tabs {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            background: rgba(0,0,0,0.3);
+            border-radius: 10px;
+            padding: 2px;
+            border: 1px solid var(--border-color);
+        }
+
+        .m-tab-btn {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 11px;
+            font-weight: 700;
+            padding: 6px 0;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+
+        .m-tab-btn.active {
+            background: var(--accent-gold);
+            color: #000;
+            font-weight: 800;
+        }
+
+        .mission-desc {
+            font-size: 13.5px;
+            line-height: 1.5;
+            color: var(--text-secondary);
+        }
+
+        .mission-desc strong {
+            color: var(--text-primary);
+        }
+
+        .mission-goals {
+            background: rgba(0,0,0,0.25);
+            border-radius: 12px;
+            padding: 12px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        .goal-item {
+            font-size: 12.5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-secondary);
+        }
+
+        .goal-item.done {
+            color: var(--accent-green);
+            text-decoration: line-through;
+        }
+
+        .goal-check {
+            width: 14px;
+            height: 14px;
+            border-radius: 3px;
+            border: 1.5px solid var(--text-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: bold;
+        }
+
+        .goal-item.done .goal-check {
+            background: var(--accent-green);
+            border-color: var(--accent-green);
+            color: #000;
+        }
+
+        .mission-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .action-btn {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 8px 12px;
+            font-size: 12px;
+            font-weight: 700;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .action-btn:hover {
+            background: rgba(255,255,255,0.1);
+            border-color: rgba(255,255,255,0.2);
+        }
+
+        .action-btn.primary {
+            background: var(--accent-cyan);
+            color: #000;
+            border: none;
+        }
+
+        .action-btn.primary:hover {
+            background: #00BBD4;
+            box-shadow: 0 0 10px rgba(0, 229, 255, 0.3);
+        }
+
+        /* Control Panel */
+        .control-panel {
+            background: var(--panel-bg);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .panel-title {
+            font-size: 16px;
+            font-weight: 700;
+            border-left: 4px solid var(--accent-cyan);
+            padding-left: 10px;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .control-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .control-value {
+            font-family: 'Outfit', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--accent-cyan);
+            background: rgba(0, 229, 255, 0.08);
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        .control-value.danger {
+            color: var(--accent-red);
+            background: rgba(239, 68, 68, 0.08);
+        }
+
+        .slider {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 5px;
+            border-radius: 3px;
+            background: rgba(255, 255, 255, 0.1);
+            outline: none;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--accent-cyan);
+            cursor: pointer;
+            box-shadow: 0 0 8px var(--accent-cyan);
+            transition: transform 0.1s;
+        }
+
+        .slider::-webkit-slider-thumb:hover {
+            transform: scale(1.25);
+        }
+
+        .selector-group {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            background: rgba(0, 0, 0, 0.2);
+            padding: 3px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+        }
+
+        .selector-btn {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            padding: 8px 0;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 7px;
+            transition: all 0.2s;
+        }
+
+        .selector-btn.active {
+            background: var(--accent-cyan);
+            color: #000;
+            font-weight: 700;
+            box-shadow: 0 4px 10px rgba(0, 229, 255, 0.25);
+        }
+
+        /* Toggle Button */
+        .toggle-group {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(0,0,0,0.25);
+            padding: 10px 14px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+        }
+
+        .toggle-label {
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 44px;
+            height: 22px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(255,255,255,0.1);
+            transition: .3s;
+            border-radius: 22px;
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .3s;
+            border-radius: 50%;
+        }
+
+        input:checked + .toggle-slider {
+            background-color: var(--accent-green);
+        }
+
+        input:checked + .toggle-slider:before {
+            transform: translateX(22px);
+        }
+
+        /* Right Side: Display Board */
+        .display-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 8px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 4px;
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            padding: 10px 18px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            position: relative;
+            transition: color 0.3s;
+        }
+
+        .tab-btn.active {
+            color: var(--accent-cyan);
+        }
+
+        .tab-btn.active::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: var(--accent-cyan);
+            border-radius: 3px 3px 0 0;
+        }
+
+        .screen-card {
+            background: var(--panel-bg);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .screen-header {
+            padding: 16px 24px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.01);
+        }
+
+        .screen-title {
+            font-size: 15px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .screen-title i {
+            display: inline-block;
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--accent-green);
+            box-shadow: 0 0 8px var(--accent-green);
+        }
+
+        .screen-title.danger i {
+            background: var(--accent-red);
+            box-shadow: 0 0 8px var(--accent-red);
+        }
+
+        .canvas-container {
+            position: relative;
+            background: #030509;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 8px 0;
+            min-height: 400px;
+        }
+
+        canvas {
+            display: block;
+            background: transparent;
+        }
+
+        /* 3D Structure Card Modal or Overlay */
+        .isometric-view-container {
+            display: none;
+            width: 100%;
+            min-height: 400px;
+            background: #030509;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        /* Log Table tab */
+        .notebook-container {
+            display: none;
+            width: 100%;
+            min-height: 400px;
+            background: #05080E;
+            padding: 24px;
+            flex-direction: column;
+            gap: 16px;
+            overflow-y: auto;
+        }
+
+        .notebook-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 12px;
+        }
+
+        .notebook-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--accent-cyan);
+        }
+
+        .log-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        .log-table th, .log-table td {
+            padding: 10px 12px;
+            text-align: center;
+            border: 1px solid var(--border-color);
+        }
+
+        .log-table th {
+            background: rgba(255,255,255,0.02);
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        .log-table tr:nth-child(even) td {
+            background: rgba(255,255,255,0.01);
+        }
+
+        .log-table .empty-row {
+            color: var(--text-secondary);
+            padding: 30px;
+            font-style: italic;
+        }
+
+        /* Metrics Dashboard */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+        }
+
+        .metric-card {
+            background: var(--panel-bg);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 16px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .metric-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .metric-name {
+            font-size: 12px;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        .metric-status {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 1px 6px;
+            border-radius: 10px;
+        }
+
+        .status-safe {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--accent-green);
+        }
+
+        .status-warn {
+            background: rgba(255, 107, 0, 0.1);
+            color: var(--accent-orange);
+        }
+
+        .status-danger {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--accent-red);
+        }
+
+        .metric-value-container {
+            display: flex;
+            align-items: baseline;
+            gap: 4px;
+        }
+
+        .metric-value {
+            font-family: 'Outfit', sans-serif;
+            font-size: 26px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        .metric-unit {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .progress-bar-bg {
+            height: 4px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 2px;
+            width: 100%;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            transition: width 0.4s ease-out;
+        }
+
+        /* Description Cards */
+        .desc-card {
+            background: rgba(15, 22, 36, 0.35);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 20px 24px;
+            font-size: 14px;
+            line-height: 1.6;
+            color: var(--text-secondary);
+        }
+
+        .desc-card strong {
+            color: var(--text-primary);
+        }
+
+        .desc-card p {
+            margin-bottom: 10px;
+        }
+
+        .desc-card p:last-child {
+            margin-bottom: 0;
+        }
+
+        .highlight-box {
+            background: rgba(0, 229, 255, 0.02);
+            border-left: 3px solid var(--accent-cyan);
+            padding: 10px 16px;
+            border-radius: 0 10px 10px 0;
+            margin-top: 12px;
+            font-size: 13px;
+            color: var(--text-primary);
+        }
+
+        .highlight-box.danger {
+            background: rgba(239, 68, 68, 0.02);
+            border-left-color: var(--accent-red);
+        }
+
+        .highlight-box.success {
+            background: rgba(16, 185, 129, 0.02);
+            border-left-color: var(--accent-green);
+            border: 1px solid rgba(16, 185, 129, 0.1);
+            border-left-width: 4px;
+        }
+
+        /* Custom Banner for Completion */
+        .congrats-banner {
+            display: none;
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.1) 0%, rgba(16, 185, 129, 0.1) 100%);
+            border: 2px solid var(--accent-gold);
+            border-radius: 12px;
+            padding: 12px 18px;
+            align-items: center;
+            gap: 12px;
+            margin-top: 14px;
+            color: var(--accent-gold);
+            font-weight: 700;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.2); }
+            70% { transform: scale(1.02); box-shadow: 0 0 10px 5px rgba(245, 158, 11, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+        }
+
+        /* Responsive Layout */
+        @media (max-width: 1200px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="ambient-glow"></div>
+    <div class="ambient-glow-2"></div>
+
+    <!-- Header -->
+    <header>
+        <div class="header-meta">
+            <h1>반도체 미세화 한계 가상 실험실 <span>VIRTUAL LAB</span></h1>
+        </div>
+        <div class="badge-ver">v2.0.0 Interactive Upgrade</div>
+    </header>
+
+    <!-- Container Grid -->
+    <div class="container">
+        
+        <!-- Left Side: Controls & Mission Board -->
+        <div class="left-sidebar">
+            
+            <!-- 1. Interactive Mission Selector Card -->
+            <div class="mission-card" id="m-card">
+                <div class="mission-header">
+                    <span class="mission-title" id="m-title">🔬 실험 모드: 자율 탐구</span>
+                    <span style="font-size: 11px; font-weight: 700; color: var(--text-secondary);" id="m-status-text">EXPLORE</span>
+                </div>
+                
+                <div class="mission-tabs">
+                    <button class="m-tab-btn active" onclick="activateMission('explore')">탐구</button>
+                    <button class="m-tab-btn" onclick="activateMission('m1')">미션 1</button>
+                    <button class="m-tab-btn" onclick="activateMission('m2')">미션 2</button>
+                    <button class="m-tab-btn" onclick="activateMission('m3')">미션 3</button>
+                </div>
+
+                <div class="mission-desc" id="m-desc">
+                    자유롭게 슬라이더와 아키텍처 구조를 전환하여 물리량 변화를 관측해 보십시오.
+                </div>
+
+                <!-- Mission Goals checklist -->
+                <div class="mission-goals" id="m-goals-box" style="display: none;">
+                    <!-- Dynamically populated -->
+                </div>
+
+                <div class="mission-actions">
+                    <button class="action-btn" id="btn-setup" onclick="setupMissionConditions()" style="display:none;">⚙️ 조건 자동 설정</button>
+                    <button class="action-btn primary" onclick="recordCurrentData()">📝 데이터 기록</button>
+                </div>
+            </div>
+
+            <!-- 2. Parameter Control Panel -->
+            <div class="control-panel">
+                <h2 class="panel-title">물리 파라미터 제어</h2>
+                
+                <!-- Selector for Transistor Architecture -->
+                <div class="control-group">
+                    <div class="control-label">
+                        <span>소자 아키텍처 구조 (Structure)</span>
+                    </div>
+                    <div class="selector-group">
+                        <button class="selector-btn active" id="btn-planar" onclick="setStructure('planar')">Planar</button>
+                        <button class="selector-btn" id="btn-finfet" onclick="setStructure('finfet')">FinFET</button>
+                        <button class="selector-btn" id="btn-gaa" onclick="setStructure('gaa')">GAA</button>
+                    </div>
+                </div>
+
+                <!-- High-k Toggle -->
+                <div class="control-group">
+                    <div class="toggle-group">
+                        <div class="toggle-label">
+                            <span style="color: var(--accent-green);">High-k (신소재 절연막) 도입</span>
+                            <div style="font-size: 11px; font-weight: normal; color: var(--text-secondary); margin-top: 2px;">SiO₂ (Standard) ➔ HfO₂ (High-k)</div>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="highk-toggle" onchange="toggleHighK()">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Oxide Thickness Slider -->
+                <div class="control-group">
+                    <div class="control-label">
+                        <span>물리적 산화막 두께 (T_ox)</span>
+                        <span class="control-value" id="tox-val">3.0 nm</span>
+                    </div>
+                    <input type="range" class="slider" id="tox-slider" min="0.5" max="5.0" step="0.1" value="3.0" oninput="updateParams()">
+                </div>
+
+                <!-- Gate Voltage Slider -->
+                <div class="control-group">
+                    <div class="control-label">
+                        <span>게이트 인가 전압 (V_g)</span>
+                        <span class="control-value" id="vg-val">0.0 V</span>
+                    </div>
+                    <input type="range" class="slider" id="vg-slider" min="0.0" max="1.2" step="0.05" value="0.0" oninput="updateParams()">
+                </div>
+
+                <!-- Drain Voltage Slider -->
+                <div class="control-group">
+                    <div class="control-label">
+                        <span>드레인 인가 전압 (V_d)</span>
+                        <span class="control-value" id="vd-val">0.5 V</span>
+                    </div>
+                    <input type="range" class="slider" id="vd-slider" min="0.0" max="1.2" step="0.05" value="0.5" oninput="updateParams()">
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Right Side: Visualization Screen & Data Logs -->
+        <div class="display-container">
+            
+            <!-- Tabs -->
+            <div class="tabs">
+                <button class="tab-btn active" id="tab-planar-btn" onclick="switchTab('transistor')">소자 단면 흐름 시뮬레이션</button>
+                <button class="tab-btn" id="tab-quantum-btn" onclick="switchTab('quantum')">양자 장벽 및 파동함수</button>
+                <button class="tab-btn" id="tab-iso-btn" onclick="switchTab('isometric')">3D 입체 구조 모델</button>
+                <button class="tab-btn" id="tab-log-btn" onclick="switchTab('log')">실험 일지 (Lab Log)</button>
+            </div>
+
+            <!-- Screen Card Box -->
+            <div class="screen-card">
+                <div class="screen-header">
+                    <div class="screen-title" id="screen-title-div">
+                        <i></i> <span>소자 단면 내 전하 이동 모사</span>
+                    </div>
+                    <div id="leakage-indicator" style="font-size: 13px; font-weight: 600; color: var(--accent-green);">
+                        상태: 정상 동작 중
+                    </div>
+                </div>
+                
+                <!-- Tab 1 & 2 Canvas Container -->
+                <div class="canvas-container" id="canvas-cont">
+                    <canvas id="mainCanvas" width="800" height="420"></canvas>
+                </div>
+
+                <!-- Tab 3 Isometric Model Representation -->
+                <div class="isometric-view-container" id="iso-cont">
+                    <canvas id="isoCanvas" width="800" height="420"></canvas>
+                </div>
+
+                <!-- Tab 4 Lab Log Book -->
+                <div class="notebook-container" id="log-cont">
+                    <div class="notebook-header">
+                        <span class="notebook-title">📔 실시간 가상 실험 일지</span>
+                        <button class="action-btn" onclick="exportLabReport()">📥 가상 보고서 내보내기 (.txt)</button>
+                    </div>
+                    <table class="log-table" id="log-table">
+                        <thead>
+                            <tr>
+                                <th>번호</th>
+                                <th>선택 아키텍처</th>
+                                <th>산화막 재질</th>
+                                <th>두께 (T_ox)</th>
+                                <th>게이트 전압 (V_g)</th>
+                                <th>드레인 전압 (V_d)</th>
+                                <th>누설 전류 (nA/µm)</th>
+                                <th>온도 (°C)</th>
+                                <th>통제율 (%)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="log-table-body">
+                            <tr>
+                                <td colspan="9" class="empty-row">기록된 데이터가 없습니다. 미션 카드 또는 우측 하단의 [데이터 기록]을 눌러 데이터를 기록하십시오.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+
+            <!-- Live Dashboard Metrics -->
+            <div class="metrics-grid">
+                
+                <!-- Metric 1: Leakage Current -->
+                <div class="metric-card">
+                    <div class="metric-info">
+                        <span class="metric-name">누설 전류 (Leakage Current)</span>
+                        <span class="metric-status status-safe" id="status-leakage">SAFE</span>
+                    </div>
+                    <div class="metric-value-container">
+                        <span class="metric-value" id="val-leakage">0.04</span>
+                        <span class="metric-unit">nA/µm</span>
+                    </div>
+                    <div class="progress-bar-bg">
+                        <div class="progress-bar-fill" id="bar-leakage" style="background-color: var(--accent-cyan); height: 100%;"></div>
+                    </div>
+                </div>
+
+                <!-- Metric 2: Thermal Energy -->
+                <div class="metric-card">
+                    <div class="metric-info">
+                        <span class="metric-name">소자 발열 온도 (Temperature)</span>
+                        <span class="metric-status status-safe" id="status-temp">NORMAL</span>
+                    </div>
+                    <div class="metric-value-container">
+                        <span class="metric-value" id="val-temp">35.0</span>
+                        <span class="metric-unit">°C</span>
+                    </div>
+                    <div class="progress-bar-bg">
+                        <div class="progress-bar-fill" id="bar-temp" style="background-color: var(--accent-green); height: 100%;"></div>
+                    </div>
+                </div>
+
+                <!-- Metric 3: Gate Control Efficiency -->
+                <div class="metric-card">
+                    <div class="metric-info">
+                        <span class="metric-name">스위치 제어력 (Gate Control)</span>
+                        <span class="metric-status status-safe" id="status-control">MAX</span>
+                    </div>
+                    <div class="metric-value-container">
+                        <span class="metric-value" id="val-control">98</span>
+                        <span class="metric-unit">%</span>
+                    </div>
+                    <div class="progress-bar-bg">
+                        <div class="progress-bar-fill" id="bar-control" style="background-color: var(--accent-purple); height: 100%;"></div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Congratulatory Banner (Hidden by default) -->
+            <div class="congrats-banner" id="congrats-banner">
+                🎉 <span id="congrats-text">미션 완료! 훌륭합니다. 실험 일지(Tab)에 데이터가 안전하게 기록되었습니다.</span>
+            </div>
+
+            <!-- Dynamic Explanations -->
+            <div class="desc-card" id="dynamic-desc">
+                <p>로딩 중...</p>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Script containing visual logic, physics equations, and mission tracker -->
+    <script>
+        // DOM Handles
+        const toxSlider = document.getElementById('tox-slider');
+        const vgSlider = document.getElementById('vg-slider');
+        const vdSlider = document.getElementById('vd-slider');
+        const highkToggle = document.getElementById('highk-toggle');
+        
+        const toxVal = document.getElementById('tox-val');
+        const vgVal = document.getElementById('vg-val');
+        const vdVal = document.getElementById('vd-val');
+        
+        const mainCanvas = document.getElementById('mainCanvas');
+        const ctx = mainCanvas.getContext('2d');
+
+        const isoCanvas = document.getElementById('isoCanvas');
+        const isoCtx = isoCanvas.getContext('2d');
+        
+        const canvasContainer = document.getElementById('canvas-cont');
+        const isoContainer = document.getElementById('iso-cont');
+        const logContainer = document.getElementById('log-cont');
+        
+        const dynamicDesc = document.getElementById('dynamic-desc');
+        
+        // Metrics DOM
+        const valLeakage = document.getElementById('val-leakage');
+        const valTemp = document.getElementById('val-temp');
+        const valControl = document.getElementById('val-control');
+        const statusLeakage = document.getElementById('status-leakage');
+        const statusTemp = document.getElementById('status-temp');
+        const statusControl = document.getElementById('status-control');
+        const barLeakage = document.getElementById('bar-leakage');
+        const barTemp = document.getElementById('bar-temp');
+        const barControl = document.getElementById('bar-control');
+        
+        const leakageIndicator = document.getElementById('leakage-indicator');
+        const screenTitleDiv = document.getElementById('screen-title-div');
+        const congratsBanner = document.getElementById('congrats-banner');
+        const congratsText = document.getElementById('congrats-text');
+
+        // State
+        let currentTab = 'transistor'; // 'transistor', 'quantum', 'isometric', 'log'
+        let currentStructure = 'planar';
+        let isHighK = false;
+        let T_ox = 3.0;
+        let V_g = 0.0;
+        let V_d = 0.5;
+        
+        let activeMissionId = 'explore'; // 'explore', 'm1', 'm2', 'm3'
+        let missionGoals = {
+            m1: { t_ox_scanned: false, recorded_critical: false },
+            m2: { view_tab: false, t_ox_ultra_thin: false },
+            m3: { planar_data: false, finfet_data: false, gaa_data: false }
+        };
+        
+        let loggedData = [];
+
+        // Animation Particles
+        let particles = [];
+        let gateLeakageParticles = [];
+        let quantumParticles = [];
+        let tick = 0;
+
+        // Mission Definitions
+        const missions = {
+            explore: {
+                title: "🔬 실험 모드: 자율 탐구",
+                status: "EXPLORE",
+                desc: "원하는 구조와 산화막 재질, 두께, 전압 등을 바꾸며 반도체 내부의 움직임을 관찰해 보세요. <strong>[데이터 기록]</strong>을 눌러 실험일지를 채울 수 있습니다."
+            },
+            m1: {
+                title: "🎯 미션 1: 스위치 누설 추적",
+                status: "MISSION 1",
+                desc: "<b>[Planar]</b> 구조에서 스위치를 끈 채(V_g=0V, V_d=0.5V), 산화막 두께(T_ox)를 5.0nm에서 점차 줄여보십시오. <b>누설전류가 Critical이 되는 두께를 찾고 실험 일지에 기록하십시오.</b>",
+                goals: [
+                    { id: "m1-g1", text: "산화막 두께 1.5nm 이하로 축소 (T_ox <= 1.5)" },
+                    { id: "m1-g2", text: "누설전류 Critical(Danger) 상태 데이터 일지에 기록" }
+                ]
+            },
+            m2: {
+                title: "🎯 미션 2: 양자 터널링 투과",
+                status: "MISSION 2",
+                desc: "<b>[양자 장벽 및 파동함수]</b> 탭으로 이동하십시오. <b>두께를 1.0nm 이하로 줄여</b> 파동함수가 장벽 너머로 스며들어 투과하는 확률의 증가를 관찰하고, <b>양자 터널 현상을 일지에 기록하십시오.</b>",
+                goals: [
+                    { id: "m2-g1", text: "양자 장벽 및 파동함수 탭 열기" },
+                    { id: "m2-g2", text: "T_ox 1.0nm 이하 설정 및 투과 발생 시 데이터 일지에 기록" }
+                ]
+            },
+            m3: {
+                title: "🎯 미션 3: 불타는 반도체 구조 구출",
+                status: "MISSION 3",
+                desc: "극도의 누설전류 폭주 상황(T_ox=0.8nm, V_g=0.0V, V_d=1.0V)에서 소자 구조를 <b>[Planar ➔ FinFET ➔ GAA]</b>로 변환하며 대시보드 측정 수치를 <b>각각 데이터 일지에 기록하십시오.</b>",
+                goals: [
+                    { id: "m3-g1", text: "Planar 구조 폭주 상태 데이터 기록" },
+                    { id: "m3-g2", text: "FinFET 구조 변환 후 데이터 기록" },
+                    { id: "m3-g3", text: "GAA 구조 변환 후 데이터 기록" }
+                ]
+            }
+        };
+
+        function activateMission(mId) {
+            activeMissionId = mId;
+            congratsBanner.style.display = 'none';
+
+            // Update mission selector tabs styling
+            const mButtons = document.querySelectorAll('.m-tab-btn');
+            const targetIndex = ['explore', 'm1', 'm2', 'm3'].indexOf(mId);
+            mButtons.forEach((btn, idx) => {
+                if (idx === targetIndex) btn.classList.add('active');
+                else btn.classList.remove('active');
+            });
+
+            // Update title and descriptors
+            const m = missions[mId];
+            document.getElementById('m-title').innerText = m.title;
+            document.getElementById('m-status-text').innerText = m.status;
+            document.getElementById('m-desc').innerHTML = m.desc;
+
+            // Setup Goals checklist
+            const goalsBox = document.getElementById('m-goals-box');
+            if (mId === 'explore') {
+                goalsBox.style.display = 'none';
+                document.getElementById('btn-setup').style.display = 'none';
+                document.getElementById('m-card').classList.remove('active-mission');
+            } else {
+                goalsBox.style.display = 'flex';
+                document.getElementById('btn-setup').style.display = 'inline-block';
+                document.getElementById('m-card').classList.add('active-mission');
+                
+                // Render list
+                let goalsHTML = "";
+                m.goals.forEach(g => {
+                    goalsHTML += `
+                        <div class="goal-item" id="${g.id}">
+                            <div class="goal-check"></div>
+                            <span>${g.text}</span>
+                        </div>
+                    `;
+                });
+                goalsBox.innerHTML = goalsHTML;
+            }
+
+            updateParams();
+        }
+
+        // Sets up initial coordinates for students according to missions
+        function setupMissionConditions() {
+            if (activeMissionId === 'm1') {
+                setStructure('planar');
+                toxSlider.value = 5.0;
+                vgSlider.value = 0.0;
+                vdSlider.value = 0.5;
+                if(highkToggle.checked) {
+                    highkToggle.checked = false;
+                    isHighK = false;
+                }
+            } else if (activeMissionId === 'm2') {
+                switchTab('quantum');
+                toxSlider.value = 4.0;
+                vgSlider.value = 0.0;
+                vdSlider.value = 0.5;
+            } else if (activeMissionId === 'm3') {
+                switchTab('transistor');
+                setStructure('planar');
+                toxSlider.value = 0.8;
+                vgSlider.value = 0.0;
+                vdSlider.value = 1.0;
+                if(highkToggle.checked) {
+                    highkToggle.checked = false;
+                    isHighK = false;
+                }
+            }
+            updateParams();
+        }
+
+        function setStructure(struct) {
+            currentStructure = struct;
+            
+            // Highlight buttons
+            const pBtn = document.getElementById('btn-planar');
+            const fBtn = document.getElementById('btn-finfet');
+            const gBtn = document.getElementById('btn-gaa');
+            
+            pBtn.classList.remove('active');
+            fBtn.classList.remove('active');
+            gBtn.classList.remove('active');
+
+            if (struct === 'planar') pBtn.classList.add('active');
+            else if (struct === 'finfet') fBtn.classList.add('active');
+            else if (struct === 'gaa') gBtn.classList.add('active');
+
+            updateParams();
+        }
+
+        function toggleHighK() {
+            isHighK = highkToggle.checked;
+            updateParams();
+        }
+
+        function switchTab(tab) {
+            currentTab = tab;
+            
+            const tPlanar = document.getElementById('tab-planar-btn');
+            const tQuantum = document.getElementById('tab-quantum-btn');
+            const tIso = document.getElementById('tab-iso-btn');
+            const tLog = document.getElementById('tab-log-btn');
+            
+            tPlanar.classList.remove('active');
+            tQuantum.classList.remove('active');
+            tIso.classList.remove('active');
+            tLog.classList.remove('active');
+            
+            canvasContainer.style.display = 'none';
+            isoContainer.style.display = 'none';
+            logContainer.style.display = 'none';
+
+            if (tab === 'transistor') {
+                tPlanar.classList.add('active');
+                canvasContainer.style.display = 'flex';
+                screenTitleDiv.querySelector('span').innerText = '소자 단면 내 전하 이동 모사';
+                screenTitleDiv.className = 'screen-title';
+            } else if (tab === 'quantum') {
+                tQuantum.classList.add('active');
+                canvasContainer.style.display = 'flex';
+                screenTitleDiv.querySelector('span').innerText = '양자역학적 에너지 장벽 투과 모사';
+                screenTitleDiv.className = 'screen-title';
+                
+                if (activeMissionId === 'm2') {
+                    missionGoals.m2.view_tab = true;
+                    updateChecklists();
+                }
+            } else if (tab === 'isometric') {
+                tIso.classList.add('active');
+                isoContainer.style.display = 'flex';
+                screenTitleDiv.querySelector('span').innerText = '소자 구조 3차원 입체 투영 (3D Isometric)';
+                screenTitleDiv.className = 'screen-title';
+            } else if (tab === 'log') {
+                tLog.classList.add('active');
+                logContainer.style.display = 'flex';
+                screenTitleDiv.querySelector('span').innerText = '가상 실험 관측 노트';
+                screenTitleDiv.className = 'screen-title';
+            }
+            
+            particles = [];
+            gateLeakageParticles = [];
+            quantumParticles = [];
+            updateParams();
+        }
+
+        function updateParams() {
+            T_ox = parseFloat(toxSlider.value);
+            V_g = parseFloat(vgSlider.value);
+            V_d = parseFloat(vdSlider.value);
+            
+            toxVal.innerText = T_ox.toFixed(1) + ' nm';
+            vgVal.innerText = V_g.toFixed(2) + ' V';
+            vdVal.innerText = V_d.toFixed(2) + ' V';
+            
+            if (T_ox <= 1.5) {
+                toxVal.classList.add('danger');
+            } else {
+                toxVal.classList.remove('danger');
+            }
+
+            // Real-time checks during sliders dragging for missions
+            if (activeMissionId === 'm1') {
+                if (currentStructure === 'planar' && T_ox <= 1.5) {
+                    missionGoals.m1.t_ox_scanned = true;
+                } else {
+                    missionGoals.m1.t_ox_scanned = false;
+                }
+                updateChecklists();
+            }
+
+            if (activeMissionId === 'm2') {
+                if (currentTab === 'quantum' && T_ox <= 1.0) {
+                    missionGoals.m2.t_ox_ultra_thin = true;
+                } else {
+                    missionGoals.m2.t_ox_ultra_thin = false;
+                }
+                updateChecklists();
+            }
+            
+            calculateMetrics();
+        }
+
+        // Live measurements
+        let calculatedLeakage = 0;
+        let calculatedTemp = 35;
+        let calculatedControl = 98;
+
+        function calculateMetrics() {
+            // High-K factor: HfO2 thickness acts electrically thinner (EOT) but physically thicker
+            // Standard SiO2: k = 3.9. HfO2: k = 25.
+            // Effective thickness ratio: EOT = T_phys * (3.9 / 25) ≈ T_phys / 6.4
+            // Meaning HfO2 at 3.0nm physically leaks like a 0.5nm SiO2 but has zero quantum tunneling leakage!
+            
+            const physicalThickness = T_ox;
+            // If High-K is enabled, the physical layer is 3x thicker for the same electric gate control,
+            // which completely kills quantum tunneling because physical barrier width is thick.
+            const tunnelingThickness = isHighK ? physicalThickness * 3.5 : physicalThickness;
+            
+            let tunnelingProb = 0;
+            if (tunnelingThickness < 4.0) {
+                tunnelingProb = Math.exp(-2.2 * (tunnelingThickness - 0.3));
+            }
+            
+            let leakageMultiplier = 1.0;
+            let controlPercent = 100;
+            
+            if (currentStructure === 'planar') {
+                leakageMultiplier = 1.0;
+                controlPercent = Math.max(20, Math.round(100 - (1.5 / T_ox) * 35));
+            } else if (currentStructure === 'finfet') {
+                leakageMultiplier = 0.23;
+                controlPercent = Math.max(65, Math.round(100 - (1.0 / T_ox) * 11));
+            } else if (currentStructure === 'gaa') {
+                leakageMultiplier = 0.03;
+                controlPercent = Math.max(90, Math.round(100 - (0.5 / T_ox) * 2.5));
+            }
+            
+            // Leakage in nA/um
+            let leakage = (tunnelingProb * 800 * leakageMultiplier) + (V_d * 3.0 * (100 - controlPercent) / 100);
+            
+            // Adjust metrics if High-K is on
+            if (isHighK) {
+                // Highly improved control since EOT is much lower electrically, and physical leakage is zero.
+                controlPercent = Math.min(100, controlPercent + 10);
+            }
+            
+            const basicTemp = 25.0 + (V_d * 5.0);
+            let heatGeneration = (leakage * 0.08) + (V_g * V_d * 9.0);
+            const temp = basicTemp + heatGeneration;
+
+            calculatedLeakage = leakage;
+            calculatedTemp = temp;
+            calculatedControl = controlPercent;
+            
+            // Update Dashboard UI
+            valLeakage.innerText = leakage.toFixed(2);
+            valTemp.innerText = temp.toFixed(1);
+            valControl.innerText = controlPercent;
+            
+            // Progress fills
+            const lPercent = Math.min(100, (leakage / 150) * 100);
+            barLeakage.style.width = lPercent + '%';
+            if (leakage < 1.0) {
+                statusLeakage.innerText = "SAFE";
+                statusLeakage.className = "metric-status status-safe";
+                barLeakage.style.backgroundColor = "var(--accent-green)";
+            } else if (leakage < 15.0) {
+                statusLeakage.innerText = "WARNING";
+                statusLeakage.className = "metric-status status-warn";
+                barLeakage.style.backgroundColor = "var(--accent-orange)";
+            } else {
+                statusLeakage.innerText = "CRITICAL";
+                statusLeakage.className = "metric-status status-danger";
+                barLeakage.style.backgroundColor = "var(--accent-red)";
+            }
+            
+            const tPercent = Math.min(100, ((temp - 25) / 120) * 100);
+            barTemp.style.width = tPercent + '%';
+            if (temp < 45) {
+                statusTemp.innerText = "NORMAL";
+                statusTemp.className = "metric-status status-safe";
+                barTemp.style.backgroundColor = "var(--accent-green)";
+            } else if (temp < 80) {
+                statusTemp.innerText = "HOT";
+                statusTemp.className = "metric-status status-warn";
+                barTemp.style.backgroundColor = "var(--accent-orange)";
+            } else {
+                statusTemp.innerText = "OVERHEAT";
+                statusTemp.className = "metric-status status-danger";
+                barTemp.style.backgroundColor = "var(--accent-red)";
+            }
+            
+            barControl.style.width = controlPercent + '%';
+            if (controlPercent > 85) {
+                statusControl.innerText = "EXCELLENT";
+                statusControl.className = "metric-status status-safe";
+            } else if (controlPercent > 50) {
+                statusControl.innerText = "MODERATE";
+                statusControl.className = "metric-status status-warn";
+            } else {
+                statusControl.innerText = "POOR";
+                statusControl.className = "metric-status status-danger";
+            }
+
+            // Central Status Indicator Text
+            if (leakage >= 15.0) {
+                leakageIndicator.innerText = "상태: 양자 누설 제어 불능!";
+                leakageIndicator.style.color = "var(--accent-red)";
+                screenTitleDiv.className = "screen-title danger";
+            } else if (leakage >= 1.0) {
+                leakageIndicator.innerText = "상태: 미세 누설 발생 중";
+                leakageIndicator.style.color = "var(--accent-orange)";
+                screenTitleDiv.className = "screen-title";
+            } else {
+                leakageIndicator.innerText = "상태: 안전 동작 상태";
+                leakageIndicator.style.color = "var(--accent-green)";
+                screenTitleDiv.className = "screen-title";
+            }
+
+            // Description Generation Logic based on state
+            let descHTML = "";
+            const dielectricMaterial = isHighK ? "HfO₂ (High-k 신소재)" : "SiO₂ (표준 산화막)";
+            
+            descHTML += `<p>현재 <strong>${currentStructure.toUpperCase()}</strong> 소자 아키텍처에 <strong>${dielectricMaterial}</strong> 게이트 절연막을 장착한 상태입니다.</p>`;
+            
+            if (isHighK) {
+                descHTML += `<p class="highlight-box success"><strong>✨ High-k 신소재 장점:</strong> 고유전율 재질(HfO₂) 덕분에, 물리적으로는 두껍게 형성하여 <strong>양자 터널 누설(Tunneling)을 제로에 가깝게 차단</strong>함과 동시에, 전압 제어 용량은 물리적으로 얇게 만든 것과 동일하게 보장하여 <strong>${controlPercent}%의 최고 제어력</strong>을 보장합니다.</p>`;
+            } else {
+                if (T_ox <= 1.5) {
+                    descHTML += `<p class="highlight-box danger"><strong>🚨 미세화 물리적 붕괴:</strong> 표준 절연막(${T_ox.toFixed(1)}nm)이 원자 크기 한계 이하로 얇아져 전하들이 양자 장벽을 뚫고 지나가는 <strong>양자 터널링</strong>과 극심한 <strong>누설전류</strong>를 유발하고 있습니다. 스위치가 더 이상 차단 역할을 못해 소자가 <strong>${temp.toFixed(1)}°C</strong>로 가열됩니다.</p>`;
+                } else {
+                    descHTML += `<p>산화막 두께가 충분히 확보되어 있어 양자 터널링에 의한 손실 없이 정상 제어가 가능합니다.</p>`;
+                }
+            }
+            
+            dynamicDesc.innerHTML = descHTML;
+        }
+
+        // Live update goals checks during active missions
+        function updateChecklists() {
+            if (activeMissionId === 'm1') {
+                const g1 = document.getElementById('m1-g1');
+                const g2 = document.getElementById('m1-g2');
+                
+                if (missionGoals.m1.t_ox_scanned) g1.classList.add('done');
+                else g1.classList.remove('done');
+                
+                if (missionGoals.m1.recorded_critical) g2.classList.add('done');
+                else g2.classList.remove('done');
+
+                if (missionGoals.m1.t_ox_scanned && missionGoals.m1.recorded_critical) {
+                    triggerCongrats("미션 1 완료! 전자가 산화막을 뚫고 새는 양자 터널 임계점을 찾고 기록에 성공하셨습니다.");
+                }
+            } else if (activeMissionId === 'm2') {
+                const g1 = document.getElementById('m2-g1');
+                const g2 = document.getElementById('m2-g2');
+                
+                if (missionGoals.m2.view_tab) g1.classList.add('done');
+                else g1.classList.remove('done');
+                
+                if (missionGoals.m2.t_ox_ultra_thin) g2.classList.add('done');
+                else g2.classList.remove('done');
+
+                if (missionGoals.m2.view_tab && missionGoals.m2.t_ox_ultra_thin) {
+                    triggerCongrats("미션 2 완료! 파동함수가 붕괴된 장벽 속에서 스며나와 양자 확률 터널링이 형성됨을 입증하고 기록하셨습니다.");
+                }
+            } else if (activeMissionId === 'm3') {
+                const g1 = document.getElementById('m3-g1');
+                const g2 = document.getElementById('m3-g2');
+                const g3 = document.getElementById('m3-g3');
+                
+                if (missionGoals.m3.planar_data) g1.classList.add('done');
+                else g1.classList.remove('done');
+                
+                if (missionGoals.m3.finfet_data) g2.classList.add('done');
+                else g2.classList.remove('done');
+
+                if (missionGoals.m3.gaa_data) g3.classList.add('done');
+                else g3.classList.remove('done');
+
+                if (missionGoals.m3.planar_data && missionGoals.m3.finfet_data && missionGoals.m3.gaa_data) {
+                    triggerCongrats("미션 3 완료! 극도의 붕괴 조건에서 입체 구조(FinFET, GAA)로 전이하며 누설 전류와 발열을 통제하는 구조 혁신 비교 보고서를 완성하셨습니다.");
+                }
+            }
+        }
+
+        function triggerCongrats(message) {
+            congratsBanner.style.display = 'flex';
+            congratsText.innerText = message;
+        }
+
+        // Record metrics to data logbook table
+        function recordCurrentData() {
+            const material = isHighK ? "HfO2 (High-k)" : "SiO2 (Standard)";
+            const newRecord = {
+                id: loggedData.length + 1,
+                structure: currentStructure.toUpperCase(),
+                material: material,
+                t_ox: T_ox.toFixed(1) + " nm",
+                v_g: V_g.toFixed(2) + " V",
+                v_d: V_d.toFixed(2) + " V",
+                leakage: calculatedLeakage.toFixed(2) + " nA/µm",
+                temp: calculatedTemp.toFixed(1) + " °C",
+                control: calculatedControl + " %"
+            };
+            
+            loggedData.push(newRecord);
+            
+            // Check mission goal dependencies upon logging data
+            if (activeMissionId === 'm1') {
+                // Must be Planar, SiO2, Tox <= 1.5, Switched off
+                if (currentStructure === 'planar' && !isHighK && T_ox <= 1.5 && calculatedLeakage >= 15.0) {
+                    missionGoals.m1.recorded_critical = true;
+                }
+            } else if (activeMissionId === 'm2') {
+                // Must be on quantum tab, Tox <= 1.0
+                if (currentTab === 'quantum' && T_ox <= 1.0) {
+                    missionGoals.m2.t_ox_ultra_thin = true; // double secure
+                }
+            } else if (activeMissionId === 'm3') {
+                // Check structures recorded at T_ox = 0.8nm, V_d = 1.0V, V_g = 0V
+                if (T_ox === 0.8 && V_d === 1.0 && V_g === 0.0) {
+                    if (currentStructure === 'planar') missionGoals.m3.planar_data = true;
+                    if (currentStructure === 'finfet') missionGoals.m3.finfet_data = true;
+                    if (currentStructure === 'gaa') missionGoals.m3.gaa_data = true;
+                }
+            }
+            
+            updateChecklists();
+            renderTable();
+            
+            // Flash congratulatory message briefly
+            if (activeMissionId === 'explore') {
+                triggerCongrats(`데이터 포인트 #${newRecord.id} 기록 완료! 실험 일지(Tab) 탭에서 기록을 확인할 수 있습니다.`);
+                setTimeout(() => {
+                    if (activeMissionId === 'explore') congratsBanner.style.display = 'none';
+                }, 4000);
+            }
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('log-table-body');
+            if (loggedData.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="9" class="empty-row">기록된 데이터가 없습니다. 미션 카드 또는 우측 하단의 [데이터 기록]을 눌러 데이터를 기록하십시오.</td></tr>`;
+                return;
+            }
+            
+            let html = "";
+            loggedData.forEach(r => {
+                html += `
+                    <tr>
+                        <td style="color: var(--accent-cyan); font-weight: bold;">#${r.id}</td>
+                        <td>${r.structure}</td>
+                        <td>${r.material}</td>
+                        <td>${r.t_ox}</td>
+                        <td>${r.v_g}</td>
+                        <td>${r.v_d}</td>
+                        <td style="color: var(--accent-orange); font-weight: 600;">${r.leakage}</td>
+                        <td>${r.temp}</td>
+                        <td style="color: var(--accent-purple); font-weight: bold;">${r.control}</td>
+                    </tr>
+                `;
+            });
+            tbody.innerHTML = html;
+        }
+
+        // Export Lab report to raw text file
+        function exportLabReport() {
+            if (loggedData.length === 0) {
+                alert("기록된 데이터가 없어 보고서를 내보낼 수 없습니다. 먼저 실험 일지에 데이터를 최소 1개 이상 기록하십시오.");
+                return;
+            }
+            
+            let report = "=========================================================\n";
+            report += "         반도체 미세화 한계 & 소자 혁신 가상 실험 보고서\n";
+            report += "=========================================================\n";
+            report += `실험 일시: ${new Date().toLocaleString()}\n`;
+            report += `소속/학번/이름: _________________________________________\n\n`;
+            
+            report += "[1. 실험 일지 데이터 기록 테이블]\n";
+            report += "-----------------------------------------------------------------------------------------------------------------\n";
+            report += "번호 |  구조   |   절연막 재질    | 두께(T_ox) | 게이트(V_g) | 드레인(V_d) | 누설전류(Leak) |  온도   | 제어력(%)\n";
+            report += "-----------------------------------------------------------------------------------------------------------------\n";
+            
+            loggedData.forEach(r => {
+                report += `${r.id.toString().padEnd(4)} | ${r.structure.padEnd(7)} | ${r.material.padEnd(16)} | ${r.t_ox.padEnd(10)} | ${r.v_g.padEnd(11)} | ${r.v_d.padEnd(11)} | ${r.leakage.padEnd(14)} | ${r.temp.padEnd(7)} | ${r.control}\n`;
+            });
+            report += "-----------------------------------------------------------------------------------------------------------------\n\n";
+            
+            report += "[2. 탐구 질문 및 핵심 결론]\n";
+            report += "질문 1. 산화막 두께가 1.5nm 이하로 박막화될 때 급증하는 양자역학적 누설 현상의 명칭은?\n";
+            report += "답안: ___________________________________________________________________\n\n";
+            report += "질문 2. High-k 신소재(HfO2)가 양자 터널 누설을 방지할 수 있는 물리적 배경은 무엇인가?\n";
+            report += "답안: ___________________________________________________________________\n\n";
+            report += "질문 3. 3D 입체 구조 트랜지스터(FinFET, GAA)가 스위치 차단 제어력을 획득하는 원리는?\n";
+            report += "답안: ___________________________________________________________________\n\n";
+            
+            report += "=========================================================\n";
+            report += "            가상 시뮬레이터 가이드 - 한국반도체교육협의회\n";
+            
+            // Download as File
+            const blob = new Blob([report], { type: "text/plain;charset=utf-8" });
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.download = "반도체_가상실험_보고서.txt";
+            link.click();
+        }
+
+        // Draw.io based 2D Canvas Renderer
+        function drawSimulation() {
+            ctx.clearRect(0, 0, mainCanvas.width, mainCanvas.height);
+            
+            if (currentTab === 'transistor') {
+                drawTransistorTab();
+            } else if (currentTab === 'quantum') {
+                drawQuantumTab();
+            }
+            
+            tick++;
+            requestAnimationFrame(drawSimulation);
+        }
+
+        function drawTransistorTab() {
+            const width = mainCanvas.width;
+            const height = mainCanvas.height;
+            
+            // Silicon substrate (Planar base)
+            ctx.fillStyle = '#0E1322';
+            ctx.fillRect(100, 220, 600, 160);
+            ctx.strokeStyle = 'rgba(255,255,255,0.1)';
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(100, 220, 600, 160);
+            
+            ctx.fillStyle = 'rgba(255,255,255,0.3)';
+            ctx.font = '11px Outfit';
+            ctx.fillText("p-type Silicon Substrate Base", 330, 360);
+            
+            // Source & Drain N+ Regions
+            ctx.fillStyle = '#1D2433';
+            ctx.fillRect(100, 220, 150, 70);
+            ctx.fillRect(550, 220, 150, 70);
+            
+            ctx.strokeStyle = 'var(--accent-cyan)';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(100, 220, 150, 70);
+            ctx.strokeRect(550, 220, 150, 70);
+            
+            ctx.fillStyle = 'rgba(0, 229, 255, 0.4)';
+            ctx.font = 'bold 12px Outfit';
+            ctx.fillText("n+ Source", 145, 260);
+            ctx.fillText("n+ Drain", 595, 260);
+
+            // Gate Oxide dynamic drawing
+            const oxVisualThickness = Math.max(4, T_ox * 7.5);
+            const oxY = 220 - oxVisualThickness;
+            
+            if (isHighK) {
+                // High-K has cool teal color with zero leakage
+                ctx.fillStyle = 'rgba(16, 185, 129, 0.25)';
+                ctx.strokeStyle = 'var(--accent-green)';
+            } else {
+                ctx.fillStyle = T_ox <= 1.5 ? `rgba(255, 107, 0, ${0.4 + (1.5 - T_ox) * 0.4})` : 'rgba(255, 165, 0, 0.15)';
+                ctx.strokeStyle = T_ox <= 1.5 ? 'var(--accent-orange)' : 'rgba(255, 165, 0, 0.4)';
+            }
+            ctx.fillRect(250, oxY, 300, oxVisualThickness);
+            ctx.strokeRect(250, oxY, 300, oxVisualThickness);
+            
+            ctx.fillStyle = isHighK ? 'var(--accent-green)' : 'var(--accent-orange)';
+            ctx.font = '11px Noto Sans KR';
+            const matText = isHighK ? "HfO₂ (High-K 절연막)" : "SiO₂ (표준 절연막)";
+            ctx.fillText(`${matText} (T_ox = ${T_ox.toFixed(1)}nm)`, 310, oxY - 4);
+            
+            // Gate Electrode
+            const gateHeight = 40;
+            const gateY = oxY - gateHeight;
+            ctx.fillStyle = '#1B142E';
+            ctx.strokeStyle = 'var(--accent-purple)';
+            ctx.lineWidth = 1.5;
+            ctx.fillRect(250, gateY, 300, gateHeight);
+            ctx.strokeRect(250, gateY, 300, gateHeight);
+            
+            ctx.fillStyle = '#A78BFA';
+            ctx.font = 'bold 13px Outfit';
+            ctx.fillText("GATE ELECTRODE", 350, gateY + 24);
+            
+            if (V_g > 0) {
+                ctx.shadowColor = 'var(--accent-purple)';
+                ctx.shadowBlur = 8 * V_g;
+                ctx.strokeStyle = `rgba(139, 92, 246, ${V_g})`;
+                ctx.strokeRect(250, gateY, 300, gateHeight);
+                ctx.shadowBlur = 0;
+            }
+
+            // Channel electrons flow
+            const isChannelOn = V_g >= 0.4;
+            const channelGlow = Math.max(0, (V_g - 0.3) * 1.5);
+            
+            if (isChannelOn) {
+                ctx.fillStyle = `rgba(0, 229, 255, ${Math.min(0.3, channelGlow)})`;
+                ctx.fillRect(250, 220, 300, 16);
+                
+                ctx.shadowColor = 'var(--accent-cyan)';
+                ctx.shadowBlur = 8 * channelGlow;
+                ctx.strokeStyle = `rgba(0, 229, 255, ${channelGlow})`;
+                ctx.beginPath();
+                ctx.moveTo(250, 220);
+                ctx.lineTo(550, 220);
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+            }
+
+            // Emit particles
+            if (isChannelOn && V_d > 0.05) {
+                const count = Math.round(V_d * 4) + 1;
+                for (let i = 0; i < count; i++) {
+                    if (Math.random() < 0.15) {
+                        particles.push({
+                            x: 250,
+                            y: 220 + Math.random() * 12,
+                            speed: 1.5 + V_d * 2.5 + Math.random() * 1.5,
+                            size: 2 + Math.random() * 2
+                        });
+                    }
+                }
+            }
+
+            // Draw Source-Drain channel particles
+            ctx.fillStyle = 'var(--accent-cyan)';
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.speed;
+                
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fill();
+                
+                if (p.x > 550) {
+                    particles.splice(i, 1);
+                }
+            }
+
+            // QUANTUM LEAKAGE PARTICLES
+            // Driven by thin T_ox but blocked completely by High-K
+            const physicalThickness = T_ox;
+            const tunnelingThickness = isHighK ? physicalThickness * 3.5 : physicalThickness;
+            const baseProb = tunnelingThickness <= 1.5 ? Math.exp(-2.2 * (tunnelingThickness - 0.3)) : 0;
+            
+            let structureDamping = 1.0;
+            if (currentStructure === 'finfet') structureDamping = 0.23;
+            if (currentStructure === 'gaa') structureDamping = 0.03;
+            
+            const leakRate = baseProb * 0.9 * structureDamping;
+
+            if (leakRate > 0) {
+                const spawnChance = leakRate * (V_d + 0.2);
+                if (Math.random() < spawnChance * 0.6) {
+                    gateLeakageParticles.push({
+                        x: 250 + Math.random() * 300,
+                        y: 220,
+                        speedY: -(0.5 + Math.random() * 1.2),
+                        size: 1.5 + Math.random() * 1.5,
+                        opacity: 1.0
+                    });
+                }
+            }
+
+            // Draw leakage particles leaking into gate
+            for (let i = gateLeakageParticles.length - 1; i >= 0; i--) {
+                const p = gateLeakageParticles[i];
+                p.y += p.speedY;
+                p.x += (Math.random() - 0.5) * 0.8;
+                p.opacity -= 0.015;
+                
+                ctx.fillStyle = `rgba(239, 68, 68, ${p.opacity})`;
+                ctx.shadowColor = 'var(--accent-red)';
+                ctx.shadowBlur = 4;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.shadowBlur = 0;
+
+                if (p.opacity <= 0 || p.y < gateY) {
+                    gateLeakageParticles.splice(i, 1);
+                }
+            }
+
+            // 2D overlays to represent structural models
+            ctx.fillStyle = 'rgba(255,255,255,0.7)';
+            ctx.font = 'bold 14px Outfit';
+            if (currentStructure === 'planar') {
+                ctx.fillText("PLANAR: Flat Channel (Single-Side Control)", 100, 45);
+            } else if (currentStructure === 'finfet') {
+                ctx.fillStyle = 'var(--accent-cyan)';
+                ctx.fillText("FinFET: Vertical Fin Channel (Tri-Gate 3-Side Control)", 100, 45);
+            } else if (currentStructure === 'gaa') {
+                ctx.fillStyle = 'var(--accent-purple)';
+                ctx.fillText("GAA: Nanowire Channel (All-Around 360° 4-Side Control)", 100, 45);
+            }
+        }
+
+        // Draw quantum wave tunneling simulation
+        function drawQuantumTab() {
+            const width = mainCanvas.width;
+            const height = mainCanvas.height;
+            
+            // Map physical/dielectric thickness to barrier visual width
+            const physicalThickness = T_ox;
+            const tunnelingThickness = isHighK ? physicalThickness * 3.5 : physicalThickness;
+            
+            const barrierWidth = Math.max(10, tunnelingThickness * 55); 
+            const barrierX = (width - barrierWidth) / 2;
+            const centerY = height / 2;
+            
+            // Draw Barrier
+            ctx.fillStyle = tunnelingThickness <= 1.5 ? `rgba(255, 107, 0, ${0.1 + (1.5 - tunnelingThickness) * 0.15})` : 'rgba(255,255,255,0.015)';
+            ctx.fillRect(barrierX, 80, barrierWidth, 240);
+            
+            ctx.strokeStyle = tunnelingThickness <= 1.5 ? 'var(--accent-orange)' : 'rgba(255, 255, 255, 0.2)';
+            ctx.lineWidth = tunnelingThickness <= 1.5 ? 2.5 : 1;
+            ctx.strokeRect(barrierX, 80, barrierWidth, 240);
+            
+            // Energy levels
+            ctx.fillStyle = '#FFF';
+            ctx.font = 'bold 15px Outfit';
+            ctx.fillText("ENERGY BARRIER (Oxide Layer)", barrierX - 20, 70);
+            
+            ctx.fillStyle = isHighK ? 'var(--accent-green)' : 'var(--accent-orange)';
+            ctx.font = '13px Noto Sans KR';
+            const txt = isHighK ? `HfO₂ 물리 두께: ${T_ox.toFixed(1)}nm (효과: ${(T_ox * 3.5).toFixed(1)}nm 상당)` : `SiO₂ 물리 두께: ${T_ox.toFixed(1)}nm`;
+            ctx.fillText(txt, barrierX + (barrierWidth / 2) - 80, 335);
+
+            // Sine Wave / Exponential Decay rendering
+            ctx.lineWidth = 2.5;
+            ctx.strokeStyle = 'var(--accent-cyan)';
+            ctx.beginPath();
+            
+            const step = 2;
+            let currentWaveAmp = 55;
+            
+            for (let x = 80; x < width - 80; x += step) {
+                let y = centerY;
+                
+                if (x < barrierX) {
+                    const angle = (x * 0.075) - (tick * 0.13);
+                    y = centerY + Math.sin(angle) * currentWaveAmp;
+                } else if (x >= barrierX && x <= barrierX + barrierWidth) {
+                    const localX = x - barrierX;
+                    const decayVal = Math.exp(-localX * 0.08 * (1.2 / tunnelingThickness)); 
+                    const phase = (barrierX * 0.075) - (tick * 0.13);
+                    const boundaryAmp = Math.sin(phase) * currentWaveAmp;
+                    y = centerY + boundaryAmp * decayVal;
+                } else {
+                    const localX = barrierWidth;
+                    const decayVal = Math.exp(-localX * 0.08 * (1.2 / tunnelingThickness));
+                    const transAmp = currentWaveAmp * decayVal;
+                    
+                    const angle = ((x - (barrierX + barrierWidth)) * 0.075) + (barrierX * 0.075) - (tick * 0.13);
+                    y = centerY + Math.sin(angle) * transAmp;
+                }
+                
+                if (x === 80) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            
+            ctx.shadowColor = 'var(--accent-cyan)';
+            ctx.shadowBlur = 8;
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+
+            // Particles quantum tunneling decision
+            const decayVal = Math.exp(-barrierWidth * 0.08 * (1.2 / tunnelingThickness));
+            const tunnelingProbability = decayVal * 100;
+            
+            if (Math.random() < 0.25) {
+                quantumParticles.push({
+                    x: 80,
+                    y: centerY,
+                    size: 3,
+                    speed: 3.5,
+                    state: 'incoming'
+                });
+            }
+
+            ctx.fillStyle = 'var(--accent-cyan)';
+            for (let i = quantumParticles.length - 1; i >= 0; i--) {
+                const p = quantumParticles[i];
+                
+                if (p.state === 'incoming') {
+                    p.x += p.speed;
+                    const angle = (p.x * 0.075) - (tick * 0.13);
+                    p.y = centerY + Math.sin(angle) * 55;
+                    
+                    if (p.x >= barrierX) {
+                        const roll = Math.random() * 100;
+                        if (roll < tunnelingProbability) p.state = 'tunneling';
+                        else p.state = 'reflected';
+                    }
+                } else if (p.state === 'tunneling') {
+                    p.x += p.speed * 0.6;
+                    const localX = p.x - barrierX;
+                    const d = Math.exp(-localX * 0.08 * (1.2 / tunnelingThickness));
+                    const angle = (p.x * 0.075) - (tick * 0.13);
+                    p.y = centerY + Math.sin(angle) * 55 * d;
+                    
+                    ctx.fillStyle = 'var(--accent-orange)';
+                    
+                    if (p.x >= barrierX + barrierWidth) {
+                        p.state = 'transmitted';
+                    }
+                } else if (p.state === 'reflected') {
+                    p.x -= p.speed;
+                    const angle = (p.x * 0.075) + (tick * 0.13);
+                    p.y = centerY + Math.sin(angle) * 45;
+                    ctx.fillStyle = 'rgba(0, 229, 255, 0.35)';
+                } else if (p.state === 'transmitted') {
+                    p.x += p.speed;
+                    const angle = ((p.x - (barrierX + barrierWidth)) * 0.075) + (barrierX * 0.075) - (tick * 0.13);
+                    p.y = centerY + Math.sin(angle) * 55 * decayVal;
+                    ctx.fillStyle = 'var(--accent-red)';
+                }
+                
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fill();
+                
+                if (p.x < 70 || p.x > width - 70) {
+                    quantumParticles.splice(i, 1);
+                }
+            }
+
+            ctx.fillStyle = 'var(--text-secondary)';
+            ctx.font = '12px Outfit';
+            ctx.fillText("Incoming Wave (입사파)", 90, 360);
+            ctx.fillText("Decay inside Barrier (감쇠파)", barrierX - 30, 390);
+            ctx.fillText(`Transmitted Wave (투과 확률 P ≈ ${tunnelingProbability.toFixed(3)}%)`, barrierX + barrierWidth + 10, 360);
+        }
+
+        // Draw 3D Isometric View Tab on secondary canvas
+        let isoTick = 0;
+        function drawIsometricModel() {
+            if (currentTab !== 'isometric') {
+                requestAnimationFrame(drawIsometricModel);
+                return;
+            }
+            
+            isoCtx.clearRect(0, 0, isoCanvas.width, isoCanvas.height);
+            const w = isoCanvas.width;
+            const h = isoCanvas.height;
+            
+            // Simple interactive 3D rotation projection simulation
+            isoCtx.fillStyle = '#06080F';
+            isoCtx.fillRect(0,0,w,h);
+            
+            isoCtx.save();
+            // Transform center
+            isoCtx.translate(w / 2, h / 2 - 20);
+            
+            const pulse = Math.sin(isoTick * 0.03) * 5;
+            
+            if (currentStructure === 'planar') {
+                drawPlanar3D(pulse);
+            } else if (currentStructure === 'finfet') {
+                drawFinFET3D(pulse);
+            } else if (currentStructure === 'gaa') {
+                drawGAA3D(pulse);
+            }
+            
+            isoCtx.restore();
+            
+            isoTick++;
+            requestAnimationFrame(drawIsometricModel);
+        }
+
+        // 3D Isometric Drawer routines
+        function drawPlanar3D(pulse) {
+            // Draw flat channel slab
+            drawBlock(0, 40, 0, 160, 20, 100, '#0F172A', 'rgba(255,255,255,0.08)');
+            // Draw flat Channel on top
+            drawBlock(0, 20, 0, 160, 5, 100, 'rgba(0, 229, 255, 0.25)', 'var(--accent-cyan)');
+            // Oxide Layer
+            const oxHeight = Math.max(3, T_ox * 5);
+            drawBlock(0, 15 - oxHeight, 0, 160, oxHeight, 100, 'rgba(255, 107, 0, 0.3)', 'var(--accent-orange)');
+            // Flat Gate on top
+            drawBlock(0, -10, 0, 160, 20, 100, 'rgba(139, 92, 246, 0.4)', 'var(--accent-purple)');
+            
+            // 3D details text
+            isoCtx.fillStyle = '#FFF';
+            isoCtx.font = 'bold 15px Outfit';
+            isoCtx.fillText("2D 평면 채널 구조 (1면 게이트 접촉)", -150, 160);
+            isoCtx.fillStyle = 'var(--text-secondary)';
+            isoCtx.font = '13px Noto Sans KR';
+            isoCtx.fillText("게이트가 오직 채널 윗면에서만 누설전류를 차단하므로 통제 효율이 낮음", -220, 185);
+        }
+
+        function drawFinFET3D(pulse) {
+            // Draw Substrate base
+            drawBlock(0, 60, 0, 160, 15, 100, '#0F172A', 'rgba(255,255,255,0.06)');
+            
+            // Draw vertical FIN channel block
+            drawBlock(0, 15, 0, 15, 60, 100, 'rgba(0, 229, 255, 0.3)', 'var(--accent-cyan)');
+            
+            // Draw wrapping conformal Gate Oxide layer
+            drawBlock(0, 10, 0, 25, 65, 80, 'rgba(255, 107, 0, 0.2)', 'var(--accent-orange)');
+            
+            // Draw wrapping Gate Electrode that wraps around the 3 sides of Fin
+            drawBlock(0, 5, 0, 45, 75, 60, 'rgba(139, 92, 246, 0.35)', 'var(--accent-purple)');
+            
+            // Labels
+            isoCtx.fillStyle = 'var(--accent-cyan)';
+            isoCtx.font = 'bold 15px Outfit';
+            isoCtx.fillText("3D FinFET 구조 (지느러미 채널 3면 포위)", -170, 160);
+            isoCtx.fillStyle = 'var(--text-secondary)';
+            isoCtx.font = '13px Noto Sans KR';
+            isoCtx.fillText("게이트가 좌/우/상 3면에서 채널을 강력하게 움켜쥐어 단채널 효과 방어", -220, 185);
+        }
+
+        function drawGAA3D(pulse) {
+            // Substrate base
+            drawBlock(0, 70, 0, 160, 15, 100, '#0F172A', 'rgba(255,255,255,0.05)');
+            
+            // GAA Wires (Draw 3 horizontal wires going through)
+            drawBlock(-25, 35, 0, 10, 10, 140, 'rgba(0, 229, 255, 0.3)', 'var(--accent-cyan)');
+            drawBlock(25, 35, 0, 10, 10, 140, 'rgba(0, 229, 255, 0.3)', 'var(--accent-cyan)');
+            drawBlock(0, 0, 0, 10, 10, 140, 'rgba(0, 229, 255, 0.3)', 'var(--accent-cyan)');
+            
+            // Wrapping GAA Gates around wires
+            drawBlock(0, 20, 0, 80, 50, 40, 'rgba(139, 92, 246, 0.4)', 'var(--accent-purple)');
+            
+            isoCtx.fillStyle = 'var(--accent-purple)';
+            isoCtx.font = 'bold 15px Outfit';
+            isoCtx.fillText("차세대 GAA 구조 (나노와이어 360도 4면 포위)", -170, 160);
+            isoCtx.fillStyle = 'var(--text-secondary)';
+            isoCtx.font = '13px Noto Sans KR';
+            isoCtx.fillText("게이트가 채널 전체를 완전 포위하여, 원자단위 극박막에서도 누설전류 철벽 방어", -250, 185);
+        }
+
+        // Helper function for 3D Isometric block rendering
+        function drawBlock(x, y, z, dx, dy, dz, fillColor, strokeColor) {
+            // Project 3D coordinates (Isometric)
+            // isoX = (x - z) * cos(30)
+            // isoY = y + (x + z) * sin(30)
+            const cos30 = 0.866;
+            const sin30 = 0.5;
+            
+            function project(px, py, pz) {
+                return {
+                    x: (px - pz) * cos30,
+                    y: py + (px + pz) * sin30
+                };
+            }
+            
+            // Vertices
+            const v000 = project(x - dx/2, y - dy/2, z - dz/2);
+            const v100 = project(x + dx/2, y - dy/2, z - dz/2);
+            const v010 = project(x - dx/2, y + dy/2, z - dz/2);
+            const v110 = project(x + dx/2, y + dy/2, z - dz/2);
+            const v001 = project(x - dx/2, y - dy/2, z + dz/2);
+            const v101 = project(x + dx/2, y - dy/2, z + dz/2);
+            const v011 = project(x - dx/2, y + dy/2, z + dz/2);
+            const v111 = project(x + dx/2, y + dy/2, z + dz/2);
+            
+            isoCtx.lineWidth = 1;
+            isoCtx.strokeStyle = strokeColor;
+            
+            // Top Face
+            isoCtx.fillStyle = fillColor;
+            isoCtx.beginPath();
+            isoCtx.moveTo(v000.x, v000.y);
+            isoCtx.lineTo(v100.x, v100.y);
+            isoCtx.lineTo(v101.x, v101.y);
+            isoCtx.lineTo(v001.x, v001.y);
+            isoCtx.closePath();
+            isoCtx.fill();
+            isoCtx.stroke();
+            
+            // Left Face
+            isoCtx.beginPath();
+            isoCtx.moveTo(v000.x, v000.y);
+            isoCtx.lineTo(v010.x, v010.y);
+            isoCtx.lineTo(v011.x, v011.y);
+            isoCtx.lineTo(v001.x, v001.y);
+            isoCtx.closePath();
+            isoCtx.fill();
+            isoCtx.stroke();
+            
+            // Right Face
+            isoCtx.beginPath();
+            isoCtx.moveTo(v100.x, v100.y);
+            isoCtx.lineTo(v110.x, v110.y);
+            isoCtx.lineTo(v111.x, v111.y);
+            isoCtx.lineTo(v101.x, v101.y);
+            isoCtx.closePath();
+            isoCtx.fill();
+            isoCtx.stroke();
+        }
+
+        // Init and bind loop
+        updateParams();
+        drawSimulation();
+        drawIsometricModel();
+    </script>
+</body>
+</html>
